@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#060e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مداومة">
+<meta name="description" content="تابع صلواتك اليومية — ابني عادة تدوم مع الله">
+<title>مداومة — تابع صلاتك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<canvas id="confettiCanvas"></canvas>
+
+<!-- ════ LOADER ════ -->
+<div id="loaderScreen">
+  <div class="loader-icon">🌙</div>
+  <div class="loader-brand">مداومة</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+  <div class="loader-msg" id="loaderMsg">جاري التحميل...</div>
+</div>
+
+<!-- ════ AUTH ════ -->
+<div id="authScreen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🌙</div>
+      <div class="auth-logo-name">مداومة</div>
+      <div class="auth-logo-sub">تابع صلاتك — ابني عادة تدوم</div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">حساب جديد</button>
+    </div>
+    <div id="authMsg" class="auth-msg"></div>
+    <div class="auth-form active" id="form-login">
+      <div class="input-group">
+        <label>الإيميل</label>
+        <input class="inp" type="email" id="loginEmail" placeholder="example@email.com" dir="ltr" autocomplete="email">
+      </div>
+      <div class="input-group">
+        <label>كلمة المرور</label>
+        <input class="inp" type="password" id="loginPass" placeholder="••••••••" dir="ltr" autocomplete="current-password">
+      </div>
+      <button class="auth-btn auth-btn-primary" id="loginBtn" onclick="loginUser()">دخول 🌙</button>
+    </div>
+    <div class="auth-form" id="form-register">
+      <div class="input-group">
+        <label>الاسم الكريم</label>
+        <input class="inp" type="text" id="regName" placeholder="اسمك" autocomplete="name">
+      </div>
+      <div class="input-group">
+        <label>الإيميل</label>
+        <input class="inp" type="email" id="regEmail" placeholder="example@email.com" dir="ltr" autocomplete="email">
+      </div>
+      <div class="input-group">
+        <label>كلمة المرور (6 أحرف على الأقل)</label>
+        <input class="inp" type="password" id="regPass" placeholder="••••••••" dir="ltr" autocomplete="new-password">
+      </div>
+      <div class="input-group">
+        <label>مدينتك (اختياري — للمواقيت)</label>
+        <input class="inp" type="text" id="regCity" placeholder="القاهرة، الرياض، دبي...">
+      </div>
+      <button class="auth-btn auth-btn-primary" id="regBtn" onclick="registerUser()">إنشاء الحساب 🌿</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ APP ════ -->
+<div id="appContainer" style="display:none">
+  <nav>
+    <div class="logo" onclick="showPage('home')">
+      <div class="logo-icon">🌙</div>
+      مداومة
+    </div>
+    <div class="nav-links">
+      <button class="nav-link active" onclick="showPage('home')">الرئيسية</button>
+      <button class="nav-link" onclick="showPage('dashboard')">إحصائياتي</button>
+      <button class="nav-link" onclick="showPage('quran')">قرآن</button>
+      <button class="nav-link" onclick="showPage('azkar')">أذكار</button>
+      <button class="nav-link" onclick="showPage('tasbih')">تسبيح</button>
+      <button class="nav-link" onclick="showPage('asma')">الأسماء</button>
+      <button class="nav-link" onclick="showPage('challenges')">تحديات</button>
+      <button class="nav-link" onclick="showPage('settings')">إعدادات</button>
+    </div>
+    <div class="nav-user">
+      <div class="nav-avatar" id="navAvatar" title="ملفي" onclick="showPage('settings')">م</div>
+      <button class="nav-logout" onclick="confirmLogout()">خروج</button>
+    </div>
+  </nav>
+
+  <!-- ══ HOME ══ -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <div class="hero-greeting">🌙 مرحباً، <span id="welcomeName">مستخدم</span></div>
+      <h1>كل صلاة خطوة<br>نحو <em>الجنة</em></h1>
+      <p>تابع صلواتك يومياً، واكسب نقاط، وابني عادة تدوم مع الله</p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="document.getElementById('prayersSec').scrollIntoView({behavior:'smooth'})">سجّل صلاتك الآن ↓</button>
+        <button class="btn-secondary" onclick="showPage('dashboard')">شوف تقدمك</button>
+      </div>
+    </div>
+
+    <div class="hijri-row" id="hijriRow"></div>
+
+    <div id="locBanner" class="loc-banner">
+      <span>📍</span>
+      <span id="locBannerText">جاري تحديد موقعك...</span>
+      <span class="loc-x" onclick="document.getElementById('locBanner').classList.remove('show')">✕</span>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-num" id="streakNum">0</div><div class="stat-label">يوم متتالي</div></div>
+      <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-num" id="totalPoints">0</div><div class="stat-label">نقطة مكتسبة</div></div>
+      <div class="stat-card"><div class="stat-icon">📿</div><div class="stat-num" id="totalPrayers">0</div><div class="stat-label">صلاة محافظ</div></div>
+    </div>
+
+    <div class="next-prayer-card">
+      <div class="next-prayer-inner">
+        <div class="next-info">
+          <div class="next-label">الصلاة القادمة</div>
+          <div class="next-name" id="nextPrayerName">—</div>
+          <div class="next-time" id="nextPrayerTime">—</div>
+        </div>
+        <div class="countdown" id="countdown">--:--:--</div>
+      </div>
+    </div>
+
+    <!-- MISSED ALERT -->
+    <div class="missed-alert" id="missedAlert">
+      <div class="missed-alert-inner">
+        <span>⚠️</span>
+        <div><strong id="missedAlertTitle">تنبيه</strong> — <span id="missedAlertText"></span></div>
+      </div>
+    </div>
+
+    <div class="prayers-wrap" id="prayersSec">
+      <div class="prayers-card-header">
+        <h3>⏰ مواقيت اليوم</h3>
+        <span class="city-tag" id="cityName">القاهرة</span>
+      </div>
+      <div class="prayer-ring-wrap">
+        <div class="prayer-ring">
+          <svg viewBox="0 0 110 110" width="110" height="110">
+            <circle class="ring-track" cx="55" cy="55" r="46"/>
+            <circle class="ring-fill" id="ringFill" cx="55" cy="55" r="46"/>
+          </svg>
+          <div class="ring-text">
+            <div class="ring-num" id="ringNum">0</div>
+            <div class="ring-of">من 5</div>
+          </div>
+        </div>
+      </div>
+      <div class="prayers-grid" id="prayersGrid"></div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBarFill" style="width:0%"></div></div>
+      <div class="progress-labels">
+        <span id="progressText">صليت 0 من 5</span>
+        <span class="pct" id="progressPct">0%</span>
+      </div>
+    </div>
+
+    <div class="ayah-wrap">
+      <div class="ayah-card">
+        <div class="ayah-text" id="ayahText"></div>
+        <div class="ayah-source" id="ayahSrc"></div>
+      </div>
+      <div class="hadith-card">
+        <div class="hadith-text" id="hadithText"></div>
+        <div class="hadith-source" id="hadithSrc"></div>
+      </div>
+    </div>
+
+    <div class="level-wrap">
+      <div class="level-card">
+        <div class="level-avatar" id="levelEmoji">🌱</div>
+        <div class="level-info">
+          <div class="level-name" id="levelUserName">مستخدم</div>
+          <div class="level-title" id="levelTitle">المستوى 1 — المبتدئ</div>
+          <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpFill" style="width:0%"></div></div>
+          <div class="xp-text" id="xpText">0 / 200 نقطة</div>
+        </div>
+        <div class="level-badge" id="levelBadge">مبتدئ</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ DASHBOARD ══ -->
+  <div class="page" id="page-dashboard">
+    <div class="dash-header"><h2>📊 إحصائياتي</h2><p>تابع رحلتك الإيمانية يوماً بيوم</p></div>
+    <div class="dash-grid">
+      <div class="dash-card"><div class="big-num" style="color:var(--green)" id="dashStreak">0</div><div class="big-label">🔥 يوم متتالي</div></div>
+      <div class="dash-card"><div class="big-num" style="color:var(--gold)" id="dashPoints">0</div><div class="big-label">⭐ نقطة مكتسبة</div></div>
+      <div class="dash-card wide"><h4>الأسبوع الحالي</h4><div class="week-grid" id="weekGrid"></div></div>
+      <div class="dash-card wide">
+        <h4>خريطة الالتزام — آخر 30 يوم</h4>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span><span class="cal-legend-dot" style="background:rgba(74,222,128,0.28)"></span>يوم كامل</span>
+          <span><span class="cal-legend-dot" style="background:rgba(234,179,8,0.18)"></span>جزئي</span>
+          <span><span class="cal-legend-dot" style="background:rgba(255,255,255,0.03)"></span>فائت</span>
+        </div>
+      </div>
+      <div class="dash-card wide"><h4>نسبة الالتزام بكل صلاة</h4><div id="prayerStatBars"></div></div>
+      <div class="dash-card wide" id="dashTip" style="display:none"><h4>💡 نصيحة شخصية</h4><div id="dashTipText" style="font-size:14px;line-height:1.9;color:var(--text-muted)"></div></div>
+      <div class="dash-card wide"><h4>🏅 الإنجازات</h4><div class="badges-grid" id="dashBadges"></div></div>
+    </div>
+  </div>
+
+  <!-- ══ QURAN ══ -->
+  <div class="page" id="page-quran">
+    <div class="quran-header">
+      <h2>📿 قرآن وأحاديث</h2>
+      <div class="q-tabs">
+        <button class="qtab active" onclick="switchQuranTab('ayat',this)">آيات الصلاة</button>
+        <button class="qtab" onclick="switchQuranTab('hadith',this)">أحاديث شريفة</button>
+        <button class="qtab" onclick="switchQuranTab('dua',this)">أدعية</button>
+      </div>
+    </div>
+    <div class="quran-list" id="quranList"></div>
+  </div>
+
+  <!-- ══ AZKAR ══ -->
+  <div class="page" id="page-azkar">
+    <div class="page-header">
+      <h2>🌅 الأذكار</h2>
+      <p>أذكار الصباح والمساء — نوّر يومك بذكر الله</p>
+    </div>
+    <div class="azkar-tabs">
+      <button class="azkar-tab active" onclick="switchAzkarTab('morning',this)">🌅 أذكار الصباح</button>
+      <button class="azkar-tab" onclick="switchAzkarTab('evening',this)">🌙 أذكار المساء</button>
+    </div>
+    <div class="azkar-reset-wrap">
+      <button class="azkar-reset-btn" onclick="resetAzkar()">🔄 إعادة تعيين</button>
+    </div>
+    <div class="azkar-list" id="azkarList"></div>
+  </div>
+
+  <!-- ══ TASBIH ══ -->
+  <div class="page" id="page-tasbih">
+    <div class="page-header">
+      <h2>📿 التسبيح</h2>
+      <p>سبّح بحمد ربك واكسب الحسنات</p>
+    </div>
+    <div class="tasbih-wrap">
+      <div class="tasbih-select-wrap" id="tasbihOptions"></div>
+      <div class="tasbih-counter-section">
+        <div class="tasbih-completed-banner" id="tasbihCompletedBanner">
+          <div class="tasbih-completed-text">ما شاء الله! أتممت التسبيح 🎉</div>
+          <div class="tasbih-completed-sub" id="tasbihCompletedSub">—</div>
+        </div>
+        <div class="tasbih-phrase" id="tasbihPhraseDisplay">سبحان الله</div>
+        <div class="tasbih-count" id="tasbihCount">0</div>
+        <div class="tasbih-target" id="tasbihTargetInfo">من 33</div>
+        <div class="tasbih-progress-bar"><div class="tasbih-progress-fill" id="tasbihProgressFill" style="width:0%"></div></div>
+        <button class="tasbih-tap-btn" id="tasbihTapBtn" onclick="tasbihTap()">
+          <span class="tasbih-tap-icon">📿</span>
+          اضغط للتسبيح
+        </button>
+        <div class="tasbih-actions">
+          <button class="tasbih-action-btn" onclick="resetTasbih()">🔄 صفر</button>
+          <button class="tasbih-action-btn" onclick="tasbihUndo()">↩ تراجع</button>
+        </div>
+        <div class="tasbih-sessions" id="tasbihTotalSessions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ASMA UL HUSNA ══ -->
+  <div class="page" id="page-asma">
+    <div class="page-header">
+      <h2>✨ أسماء الله الحسنى</h2>
+      <p>لله الأسماء الحسنى فادعوه بها</p>
+    </div>
+    <div class="asma-bismillah">﷽</div>
+    <div class="asma-search-wrap">
+      <input class="asma-search" type="text" id="asmaSearch" placeholder="🔍 ابحث عن اسم..." oninput="filterAsma(this.value)">
+    </div>
+    <div class="asma-grid" id="asmaGrid"></div>
+  </div>
+
+  <!-- ══ CHALLENGES ══ -->
+  <div class="page" id="page-challenges">
+    <div class="page-header"><h2>🏆 التحديات والإنجازات</h2><p>تحدّى نفسك واكسب مكافآت</p></div>
+    <div class="challenge-list" id="challengeList"></div>
+  </div>
+
+  <!-- ══ SETTINGS ══ -->
+  <div class="page" id="page-settings">
+    <div class="page-header"><h2>⚙️ الإعدادات</h2><p>خصّص تجربتك</p></div>
+    <div class="settings-list">
+      <div class="setting-card">
+        <div class="setting-info"><div class="setting-title">🔔 تنبيهات الصلاة</div><div class="setting-desc">تلقّ تنبيهاً عند دخول وقت كل صلاة</div></div>
+        <button class="toggle" id="notifToggle" onclick="toggleNotif()"></button>
+      </div>
+      <div class="setting-card">
+        <div class="setting-info"><div class="setting-title">🏙️ مدينتك</div><div class="setting-desc">تُستخدم لحساب مواقيت الصلاة</div></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="city-input" id="cityInput" type="text" placeholder="القاهرة">
+          <button class="setting-btn" onclick="saveCity()">حفظ</button>
+        </div>
+      </div>
+      <div class="setting-card">
+        <div class="setting-info"><div class="setting-title">🕌 طريقة حساب المواقيت</div><div class="setting-desc">اختر الطريقة المناسبة لبلدك</div></div>
+        <select class="method-select" id="calcMethod" onchange="saveCalcMethod()">
+          <option value="5">مصر (MWL)</option>
+          <option value="4">أم القرى (السعودية)</option>
+          <option value="2">ISNA (أمريكا)</option>
+          <option value="3">الخليج</option>
+          <option value="1">University of Islamic Sciences</option>
+          <option value="7">إيران</option>
+        </select>
+      </div>
+      <div class="setting-card">
+        <div class="setting-info"><div class="setting-title">👤 معلوماتك</div><div class="setting-desc" id="settingUserInfo">—</div></div>
+      </div>
+      <div class="setting-card">
+        <div class="setting-info"><div class="setting-title">🗑️ مسح سجل اليوم</div><div class="setting-desc">إعادة تعيين صلوات اليوم الحالي فقط</div></div>
+        <button class="setting-btn danger" onclick="confirmReset()">مسح</button>
+      </div>
+      <div class="setting-card">
+        <div class="setting-info"><div class="setting-title">💾 تصدير بياناتك</div><div class="setting-desc">تنزيل تاريخ صلاتك كملف JSON</div></div>
+        <button class="setting-btn" onclick="exportData()">تصدير</button>
+      </div>
+      <div class="setting-card">
+        <div class="setting-info"><div class="setting-title" style="color:#fca5a5">🚪 تسجيل الخروج</div><div class="setting-desc">الخروج من حسابك الحالي</div></div>
+        <button class="setting-btn danger" onclick="confirmLogout()">خروج</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPLETION OVERLAY -->
+<div id="completionOverlay">
+  <div class="completion-stars"><span class="comp-star">⭐</span><span class="comp-star">⭐</span><span class="comp-star">⭐</span></div>
+  <div class="comp-moon">🌙</div>
+  <div class="comp-title">ما شاء الله!</div>
+  <div class="comp-sub">أتممت الصلوات الخمس اليوم 🎉</div>
+  <div class="comp-xp">+50 نقطة إضافية — يوم كامل 🏆</div>
+  <button class="comp-close" onclick="hideCompletion()">جزاك الله خيراً ✨</button>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div id="confirmDialog">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirmIcon">❓</div>
+    <div class="confirm-title" id="confirmTitle">تأكيد</div>
+    <div class="confirm-msg" id="confirmMsg"></div>
+    <div class="confirm-btns">
+      <button class="confirm-yes" id="confirmYes">نعم</button>
+      <button class="confirm-no" onclick="closeConfirm()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
